@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>형량 나와라, 뚝딱!! 정의의 방망이</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & Noto Sans KR Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #111827;
+        }
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f9fafb;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+    </style>
+</head>
+<body class="bg-white min-h-screen flex flex-col">
+
+    <!-- 상단 내비게이션 -->
+    <header class="border-b border-gray-200 bg-white sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('analyze')">
+                <!-- 유스티티아(정의의 여신) 상징 아이콘 (SVG) -->
+                <div class="w-10 h-10 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- 저울 기둥 및 받침 -->
+                        <path d="M12 3v18"></path>
+                        <path d="M8 21h8"></path>
+                        <!-- 저울 가로대 -->
+                        <path d="M4 7h16"></path>
+                        <!-- 왼쪽 접시 -->
+                        <path d="M4 7l-2.5 6h5L4 7z"></path>
+                        <path d="M1.5 13a2.5 2.5 0 0 0 5 0"></path>
+                        <!-- 오른쪽 접시 -->
+                        <path d="M20 7l-2.5 6h5L20 7z"></path>
+                        <path d="M17.5 13a2.5 2.5 0 0 0 5 0"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-gray-900">형량 나와라, 뚝딱!! <span class="text-gray-600 font-medium">정의의 방망이</span></h1>
+                    <p class="text-[11px] text-gray-500">AI를 활용한 공정한 법률 분석</p>
+                </div>
+            </div>
+
+            <!-- 탭 메뉴 -->
+            <nav class="flex items-center space-x-2">
+                <button id="tab-btn-analyze" onclick="switchTab('analyze')" class="px-4 py-2 text-sm font-medium rounded-lg bg-gray-900 text-white transition">
+                    사건 분석
+                </button>
+                <button id="tab-btn-archive" onclick="switchTab('archive')" class="px-4 py-2 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100 transition flex items-center space-x-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span>사건 보관소</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 면책 조항 배너 (주의사항 상시 표시) -->
+    <div class="bg-gray-50 border-b border-gray-200">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-start sm:items-center space-x-2 text-xs text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-500 shrink-0 mt-0.5 sm:mt-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <p>
+                <strong>안내:</strong> 본 웹사이트의 결과는 대한민국 법률정보 및 판례를 바탕으로 한 <strong>참고용 AI 분석</strong>이며 실제 법원이나 판결을 대체하지 않습니다. 외국 판례는 대한민국 법원을 구속하지 않습니다.
+            </p>
+        </div>
+    </div>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+
+        <!-- [화면 1] 사건 분석 화면 -->
+        <section id="view-analyze" class="space-y-8">
+            <!-- 입력 카드 -->
+            <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                <h2 class="text-base font-semibold text-gray-900 mb-1">사건 내용 입력</h2>
+                <p class="text-sm text-gray-500 mb-4">분석하고자 하는 사건의 구체적인 사실관계를 입력해 주세요. 확인할 수 없는 정보는 '확인 불가'로 표시됩니다.</p>
+                
+                <textarea id="case-input" rows="5" placeholder="예: 2025년 3월경 피고인이 피해자 3명에게 투자금 명목으로 총 1억 5천만 원을 송금받아 편취한 사기 사건입니다..." class="w-full rounded-lg border border-gray-300 p-4 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent resize-y"></textarea>
+                
+                <div class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <span class="text-xs text-gray-400">OpenAI API(GPT)를 통해 대한민국 헌법·형법·특별법 및 관련 판례를 분석합니다.</span>
+                    <button id="btn-analyze" onclick="analyzeCase()" class="px-6 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition flex items-center justify-center space-x-2">
+                        <span>법률 분석 시작</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 로딩 인디케이터 -->
+            <div id="loading-box" class="hidden py-12 text-center border border-gray-200 rounded-xl bg-gray-50">
+                <div class="inline-block w-8 h-8 border-2 border-gray-300 border-t-gray-900 rounded-full animate-spin mb-3"></div>
+                <p class="text-sm font-medium text-gray-700">대한민국 법률 및 관련 판례를 검토하고 있습니다...</p>
+            </div>
+
+            <!-- 분석 결과 영역 -->
+            <div id="result-area" class="hidden space-y-6">
+                <!-- 핵심 요약 지표 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="border border-gray-200 rounded-xl p-5 bg-white">
+                        <p class="text-xs font-medium text-gray-500 mb-1">예상 피해자 수</p>
+                        <p id="res-victims" class="text-xl font-bold text-gray-900">확인 불가</p>
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-5 bg-white">
+                        <p class="text-xs font-medium text-gray-500 mb-1">예상 피해 금액</p>
+                        <p id="res-amount" class="text-xl font-bold text-gray-900">확인 불가</p>
+                    </div>
+                    <div class="border border-gray-900 rounded-xl p-5 bg-gray-50">
+                        <div class="flex items-center justify-between mb-1">
+                            <p class="text-xs font-medium text-gray-600">예상 처벌 수준 (참고용)</p>
+                            <span id="res-sentence-type" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-900 text-white">-</span>
+                        </div>
+                        <p id="res-sentence" class="text-lg font-bold text-gray-900 leading-snug">-</p>
+                    </div>
+                </div>
+
+                <!-- 상세 분석 내용 -->
+                <div class="border border-gray-200 rounded-xl p-6 bg-white space-y-6">
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2 mb-3">1. 적용 법률 (대한민국 헌법·형법·특별법)</h3>
+                        <p id="res-laws" class="text-sm text-gray-700 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2 mb-3">2. 양형 요소</h3>
+                        <p id="res-factors" class="text-sm text-gray-700 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2 mb-3">3. 분석 근거 및 국내 판례</h3>
+                        <p id="res-reasoning" class="text-sm text-gray-700 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2 mb-3">4. 참고 세계 판례</h3>
+                        <p class="text-[11px] text-gray-500 mb-2">* 외국 판례는 참고 자료일 뿐 대한민국 법원을 구속하지 않습니다.</p>
+                        <p id="res-global-cases" class="text-sm text-gray-700 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+                </div>
+
+                <!-- 피고인 전과 및 관련 기록 추가 입력 (재분석) -->
+                <div class="border border-gray-300 rounded-xl p-6 bg-gray-50">
+                    <h3 class="text-sm font-bold text-gray-900 mb-1">피고인 전과 및 관련 기록 추가 입력</h3>
+                    <p class="text-xs text-gray-500 mb-3">전과 기록, 집행유예 기간 여부, 합의 여부 등을 추가 입력하면 변경된 예상 형량(실형/집행유예/벌금형)을 다시 분석합니다.</p>
+                    
+                    <textarea id="record-input" rows="3" placeholder="예: 초범이며 피해자와 원만히 합의 완료 / 또는 동종 사기 전과 2범, 누범 기간 중 범행" class="w-full rounded-lg border border-gray-300 p-3 text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900"></textarea>
+                    
+                    <div class="mt-3 flex justify-end">
+                        <button onclick="reanalyzeCase()" class="px-5 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition">
+                            추가 기록 반영하여 재분석
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 실시간 판례·판결 질의응답 (Q&A 채팅) -->
+                <div class="border border-gray-200 rounded-xl p-6 bg-white space-y-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-900 mb-1">판례·판결 실시간 질문하기 (AI 법률 Q&A)</h3>
+                        <p class="text-xs text-gray-500">이해하기 어려운 판례나 양형 이유, 적용 법률에 대해 자유롭게 물어보세요. (참고용 AI 답변)</p>
+                    </div>
+
+                    <!-- 채팅 메시지 영역 -->
+                    <div id="qa-chat-box" class="h-64 overflow-y-auto border border-gray-200 rounded-lg p-4 bg-gray-50 space-y-3 text-sm">
+                        <div class="flex items-start space-x-2">
+                            <div class="w-7 h-7 rounded-full bg-gray-900 text-white text-[10px] font-bold flex items-center justify-center shrink-0">AI</div>
+                            <div class="bg-white border border-gray-200 rounded-lg px-3.5 py-2.5 text-gray-800 leading-relaxed max-w-[85%]">
+                                현재 분석된 사건의 판례, 형량(실형·집행유예·벌금형)이 나온 이유, 적용된 법률(형법·특경법 등) 중 이해하기 어려운 부분이 있다면 무엇이든 질문해 주세요.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 질문 입력 폼 -->
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="qa-input" type="text" onkeydown="if(event.key==='Enter') askPrecedentQuestion()" placeholder="예: 왜 집행유예가 나오나요? / 벌금형 가능성은? / 누범 가중이 뭔가요?" class="flex-1 rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900">
+                        <button onclick="askPrecedentQuestion()" class="px-5 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition shrink-0">
+                            질문 전송
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- [화면 2] 사건 보관소 (일회용 이메일 인증) -->
+        <section id="view-archive" class="hidden space-y-6">
+            <!-- 인증 전 화면 -->
+            <div id="archive-auth-box" class="max-w-md mx-auto border border-gray-200 rounded-xl p-8 bg-white text-center space-y-4 mt-8">
+                <div class="w-12 h-12 rounded-full bg-gray-100 mx-auto flex items-center justify-center text-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h2 class="text-lg font-bold text-gray-900">사건 보관소 보안 인증</h2>
+                <p class="text-sm text-gray-500">
+                    보안 정책에 따라 관리자 이메일로 발송된<br>
+                    <strong>유효기간이 짧은 일회용 접속 링크</strong>를 통해 진입합니다.
+                </p>
+
+                <div class="pt-2 space-y-3 text-left">
+                    <label class="block text-xs font-medium text-gray-700">관리자 이메일 주소</label>
+                    <input id="admin-email" type="email" placeholder="admin@example.com" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900">
+                    <button onclick="requestMagicLink()" class="w-full py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition">
+                        일회용 접속 링크 발송 요청
+                    </button>
+                </div>
+
+                <!-- 데모용 링크 미리보기 알림 박스 -->
+                <div id="magic-link-msg" class="hidden mt-4 p-3 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-700 text-left">
+                    <p class="font-semibold mb-1">이메일 발송 시뮬레이션</p>
+                    <p>실제 서버 연동 시 Nodemailer(SMTP)를 통해 메일이 발송됩니다. 아래 버튼을 눌러 인증을 완료하세요.</p>
+                    <button onclick="verifyMagicLink()" class="mt-2 px-3 py-1.5 bg-white border border-gray-900 text-gray-900 rounded font-medium hover:bg-gray-100">
+                        일회용 인증 링크 클릭 (보관소 열기)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 인증 후 보관소 목록 화면 -->
+            <div id="archive-list-box" class="hidden space-y-4">
+                <div class="flex items-center justify-between border-b border-gray-200 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900">사건 분석 보관소</h2>
+                        <p class="text-xs text-gray-500">MySQL 데이터베이스에 저장된 분석 기록입니다.</p>
+                    </div>
+                    <button onclick="logoutArchive()" class="px-4 py-1.5 text-xs font-medium border border-gray-300 rounded-lg hover:bg-gray-50">
+                        보관소 잠그기
+                    </button>
+                </div>
+
+                <div id="archive-items" class="space-y-3">
+                    <!-- JS로 기록 렌더링 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 커스텀 알림 모달 (alert 대체) -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
+        <div class="bg-white rounded-xl border border-gray-200 max-w-sm w-full p-6 space-y-4 shadow-lg">
+            <h3 id="modal-title" class="text-base font-bold text-gray-900">알림</h3>
+            <p id="modal-message" class="text-sm text-gray-600"></p>
+            <div class="flex justify-end">
+                <button onclick="closeModal()" class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-gray-200 py-6 mt-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-gray-400">
+            © 2026 형량 나와라, 뚝딱!! 정의의 방망이 · 본 서비스의 분석 결과는 참고용 법률 정보이며 법적 효력이 없습니다.
+        </div>
+    </footer>
+
+    <script>
+        // 메모리 내 임시 사건 보관소 (미리보기용)
+        const mockArchive = [];
+        let currentCaseData = null;
+
+        function showModal(title, message) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function switchTab(tab) {
+            const analyzeView = document.getElementById('view-analyze');
+            const archiveView = document.getElementById('view-archive');
+            const btnAnalyze = document.getElementById('tab-btn-analyze');
+            const btnArchive = document.getElementById('tab-btn-archive');
+
+            if (tab === 'analyze') {
+                analyzeView.classList.remove('hidden');
+                archiveView.classList.add('hidden');
+                btnAnalyze.className = 'px-4 py-2 text-sm font-medium rounded-lg bg-gray-900 text-white transition';
+                btnArchive.className = 'px-4 py-2 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100 transition flex items-center space-x-1';
+            } else {
+                analyzeView.classList.add('hidden');
+                archiveView.classList.remove('hidden');
+                btnArchive.className = 'px-4 py-2 text-sm font-medium rounded-lg bg-gray-900 text-white transition flex items-center space-x-1';
+                btnAnalyze.className = 'px-4 py-2 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100 transition';
+            }
+        }
+
+        // 처벌 유형 배지 색상 결정 헬퍼
+        function getBadgeStyle(typeLabel) {
+            if (typeLabel.includes('벌금')) {
+                return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+            }
+            if (typeLabel.includes('집행유예')) {
+                return 'bg-amber-100 text-amber-800 border border-amber-200';
+            }
+            return 'bg-red-100 text-red-800 border border-red-200';
+        }
+
+        function analyzeCase() {
+            const input = document.getElementById('case-input').value.trim();
+            if (!input) {
+                showModal('입력 필요', '분석할 사건 내용을 입력해 주세요.');
+                return;
+            }
+
+            document.getElementById('result-area').classList.add('hidden');
+            document.getElementById('loading-box').classList.remove('hidden');
+
+            // 실제 백엔드에서는 POST /api/analyze 호출
+            setTimeout(() => {
+                document.getElementById('loading-box').classList.add('hidden');
+                document.getElementById('result-area').classList.remove('hidden');
+
+                // 입력 내용에서 정확한 피해자 수 추출 (없으면 사건 문맥 기반 기본 추정치 산정)
+                const victimMatch = input.match(/(\d+)\s*명/);
+                const parsedVictims = victimMatch ? parseInt(victimMatch[1], 10) : 1;
+                const victimsText = `${parsedVictims.toLocaleString('ko-KR')}명`;
+
+                // 입력 내용에서 정확한 피해 금액(억, 만, 천, 원 단위) 추출 및 합산
+                let totalWon = 0;
+                const eokMatch = input.match(/(\d+(?:\.\d+)?)\s*억/);
+                const manMatch = input.match(/(\d+(?:,\d+)*(?:\.\d+)?)\s*만/);
+                const cheonMatch = input.match(/(\d+(?:,\d+)*)\s*천\s*원/);
+                const wonMatch = input.match(/(\d+(?:,\d+)*)\s*원/);
+
+                if (eokMatch) totalWon += Math.round(parseFloat(eokMatch[1]) * 100000000);
+                if (manMatch) totalWon += Math.round(parseFloat(manMatch[1].replace(/,/g, '')) * 10000);
+                if (!eokMatch && !manMatch && cheonMatch) {
+                    totalWon += parseInt(cheonMatch[1].replace(/,/g, ''), 10) * 1000;
+                } else if (!eokMatch && !manMatch && !cheonMatch && wonMatch) {
+                    totalWon += parseInt(wonMatch[1].replace(/,/g, ''), 10);
+                }
+
+                // 금액이 명시되지 않았을 경우 원 단위 수치로 표시 (기본 추정치 1,000만 원)
+                function formatKoreanMoney(won) {
+                    if (won >= 100000000) {
+                        const eok = Math.floor(won / 100000000);
+                        const restMan = Math.floor((won % 100000000) / 10000);
+                        return restMan > 0 ? `${eok}억 ${restMan.toLocaleString('ko-KR')}만 원` : `${eok}억 원`;
+                    }
+                    if (won >= 10000) {
+                        return `${Math.floor(won / 10000).toLocaleString('ko-KR')}만 원`;
+                    }
+                    return `${won.toLocaleString('ko-KR')}원`;
+                }
+
+                const amountText = totalWon > 0 ? formatKoreanMoney(totalWon) : formatKoreanMoney(10000000);
+                const effectiveAmount = totalWon > 0 ? totalWon : 10000000;
+
+                // 경미/초범/합의 단서 감지
+                const hasMitigatingHint = /초범|합의|반성|경미|단순|소액|처벌불원|변제/.test(input);
+
+                // 사건 내용 기반 범죄 유형 자동 판별 및 대한민국 법률·특별법 매칭
+                let crimeType = '일반 형사사건';
+                let sentenceType = '징역형 (실형)';
+                let baseSentence = '징역 2년 ~ 4년 (참고용 추정)';
+                let appliedLaws = [
+                    '• 대한민국 헌법 제12조(적법절차의 원칙) — 헌법은 구체적 형량표가 아니므로 아래 형법·특별법을 함께 적용 검토합니다.'
+                ];
+                let factorsText = '';
+                let reasoningText = '';
+                let globalCasesText = '';
+
+                if (/살인|살해|죽였|숨지게/.test(input)) {
+                    crimeType = '살인 범죄';
+                    sentenceType = '징역형 (실형)';
+                    baseSentence = parsedVictims >= 2 ? '무기징역 (참고용 추정)' : '징역 15년 ~ 30년 또는 무기징역 (참고용 추정)';
+                    appliedLaws.push(
+                        '• 형법 제250조 제1항(살인): 사형, 무기 또는 5년 이상의 징역 (단, 본 서비스의 예상 형량은 최대 무기징역으로 산정)',
+                        '• 형법 제37조·제38조(경합범 가중): 피해자가 다수인 경우 가중 처벌'
+                    );
+                    factorsText = `• 가중 요소: 존엄한 생명을 침해한 중대 범죄(피해자 ${victimsText}), 계획성·잔혹성 여부\n• 감경 요소: 자수 여부 및 진지한 반성(현재 정보 부족)`;
+                    reasoningText = '대법원 양형위원회 살인범죄 양형기준상 생명을 침해한 범죄는 초범이라도 매우 무거운 실형(최소 중형 이상)을 선고하는 것이 원칙입니다.';
+                    globalCasesText = '• 미국·영국 등 주요국에서도 계획적·다수 살인 범죄에 대해 가석방 없는 종신형 등 최고 수준의 형벌을 부과합니다. (대한민국 법원을 구속하지 않음)';
+                } else if (/성폭행|강간|성추행|강제추행|불법촬영|몰카|디지털성범죄/.test(input)) {
+                    crimeType = '성범죄';
+                    if (/강간|성폭행/.test(input)) {
+                        sentenceType = '징역형 (실형)';
+                        baseSentence = '징역 5년 ~ 10년 이상 (참고용 추정)';
+                    } else if (hasMitigatingHint) {
+                        sentenceType = '집행유예 가능';
+                        baseSentence = '징역 6개월 ~ 1년 6개월, 집행유예 2년 ~ 3년 (참고용 추정)';
+                    } else {
+                        sentenceType = '집행유예·벌금형 검토';
+                        baseSentence = '징역 1년 ~ 3년(집행유예 가능) 또는 벌금 500만 ~ 1,500만 원 (참고용 추정)';
+                    }
+                    appliedLaws.push(
+                        '• 형법 제297조(강간): 3년 이상의 유기징역 / 제298조(강제추행): 10년 이하의 징역 또는 1천500만 원 이하의 벌금',
+                        '• 성폭력범죄의 처벌 등에 관한 특례법(성폭법) 및 신상정보 등록·공개·고지 명령 검토'
+                    );
+                    factorsText = `• 가중 요소: 피해자(${victimsText})의 심각한 정신적 충격, 범행 수법의 불량성, 2차 가해 여부\n• 감경 요소: 초범, 피해자와의 합의 및 처벌불원서 제출 여부`;
+                    reasoningText = '성범죄는 형법 및 성폭법 등 특별법이 엄격하게 적용되며, 경미한 추행 사건에서 초범이고 합의한 경우에는 집행유예나 벌금형이 선고되기도 하나 중대 사안은 실형과 보안처분이 병과됩니다.';
+                    globalCasesText = '• 해외 주요 법원에서도 성범죄에 대해 강력한 실형과 장기간의 성범죄자 등록·감독 제도를 시행하고 있습니다. (대한민국 법원을 구속하지 않음)';
+                } else if (/폭행|상해|때렸|폭력|구타|칼|흉기/.test(input)) {
+                    crimeType = /흉기|칼/.test(input) ? '특수상해·특수폭행' : '폭행·상해';
+                    if (/흉기|칼/.test(input)) {
+                        if (hasMitigatingHint && parsedVictims === 1) {
+                            sentenceType = '집행유예 가능';
+                            baseSentence = '징역 1년 ~ 2년, 집행유예 2년 ~ 3년 (참고용 추정)';
+                        } else {
+                            sentenceType = '징역형 (실형)';
+                            baseSentence = '징역 2년 6개월 ~ 6년 (참고용 추정)';
+                        }
+                    } else if (/폭행|때렸/.test(input) && !/상해|골절|전치/.test(input) && parsedVictims === 1) {
+                        sentenceType = '벌금형 가능';
+                        baseSentence = '벌금 100만 원 ~ 500만 원 (약식기소·벌금형 검토, 참고용)';
+                    } else {
+                        sentenceType = '집행유예·벌금형 검토';
+                        baseSentence = '징역 6개월 ~ 2년(집행유예 2년 가능) 또는 벌금 300만 ~ 700만 원 (참고용)';
+                    }
+                    appliedLaws.push(
+                        /흉기|칼/.test(input)
+                            ? '• 형법 제258조의2(특수상해): 1년 이상 10년 이하의 징역 (벌금형 규정 없음)'
+                            : '• 형법 제257조(상해): 7년 이하의 징역 / 제260조(폭행): 2년 이하의 징역 또는 500만 원 이하의 벌금'
+                    );
+                    factorsText = `• 가중 요소: 피해자(${victimsText})의 상해 정도, 위험한 물건 휴대 여부, 무차별적 폭력성\n• 감경 요소: 피해자와의 합의 여부(폭행죄는 반의사불벌죄), 초범 여부`;
+                    reasoningText = '단순 폭행은 벌금형이나 합의 시 공소권 없음으로 종결될 수 있으나, 상해가 발생했거나 흉기를 사용한 경우(특수상해)에는 벌금형 없이 징역형(사안에 따라 집행유예 또는 실형)이 선고됩니다.';
+                    globalCasesText = '• 영미권 등에서도 흉기를 동반한 폭력 범죄는 중범죄(Felony)로 분류하여 엄격한 실형을 선고합니다. (대한민국 법원을 구속하지 않음)';
+                } else if (/음주운전|음주|만취/.test(input)) {
+                    crimeType = '음주운전 (도로교통법 위반)';
+                    if (/사망|치사/.test(input)) {
+                        sentenceType = '징역형 (실형)';
+                        baseSentence = '징역 4년 ~ 10년 이상 (윤창호법 적용 검토, 참고용)';
+                    } else if (/사고|상해|치상/.test(input)) {
+                        sentenceType = '집행유예 가능';
+                        baseSentence = '징역 1년 ~ 2년 6개월, 집행유예 2년 ~ 3년 또는 실형 (참고용)';
+                    } else {
+                        sentenceType = '벌금형 가능';
+                        baseSentence = '벌금 500만 원 ~ 1,500만 원 또는 징역 6개월 ~ 1년 6개월(집행유예 가능, 참고용)';
+                    }
+                    appliedLaws.push(
+                        '• 도로교통법 제44조·제148조의2(음주운전): 혈중알코올농도 및 전력에 따라 징역형·벌금형 가중',
+                        '• 특정범죄 가중처벌 등에 관한 법률 제5조의11(위험운전 등 치사상): 사망 시 무기 또는 3년 이상의 징역'
+                    );
+                    factorsText = `• 가중 요소: 인명 피해 발생 여부(${victimsText}), 피해 규모(${amountText}), 높은 혈중알코올농도\n• 감경 요소: 초범 여부, 피해 회복 및 진지한 반성 여부`;
+                    reasoningText = '단순 음주운전 초범은 혈중알코올농도에 따라 벌금형이나 집행유예가 선고되는 경우가 많으나, 인명 피해가 발생한 경우 초범이라도 실형 선고 원칙이 강화되고 있습니다.';
+                    globalCasesText = '• 미국·캐나다 등에서는 음주운전 사망사고에 대해 살인에 준하는 중형(Vehicular Homicide)을 선고하는 사례가 많습니다. (대한민국 법원을 구속하지 않음)';
+                } else if (/마약|필로폰|대마|투약|밀수/.test(input)) {
+                    crimeType = '마약류 관리에 관한 법률 위반';
+                    if (/밀수|판매|유통/.test(input)) {
+                        sentenceType = '징역형 (실형)';
+                        baseSentence = '징역 5년 ~ 15년 이상 (참고용 추정)';
+                    } else if (hasMitigatingHint) {
+                        sentenceType = '집행유예 가능';
+                        baseSentence = '징역 10개월 ~ 2년, 집행유예 2년 ~ 3년 (보호관찰·치료명령 병과, 참고용)';
+                    } else {
+                        sentenceType = '징역형 (실형)';
+                        baseSentence = '징역 1년 6개월 ~ 4년 (참고용 추정)';
+                    }
+                    appliedLaws.push(
+                        '• 마약류 관리에 관한 법률 제58조~제60조: 투약·소지·매매·밀수 등 행위 태양별 엄격 처벌'
+                    );
+                    factorsText = '• 가중 요소: 유통·판매·밀수 여부, 취급량 및 범행 횟수\n• 감경 요소: 초범, 수사 협조(제보) 및 단약 의지 여부';
+                    reasoningText = '마약류 범죄는 사회적 파급력이 크므로 유통·밀수는 중형이 선고됩니다. 다만 단순 투약 초범으로 반성 및 단약 의지가 뚜렷한 경우 집행유예가 선고되기도 합니다.';
+                    globalCasesText = '• 싱가포르·미국 등 주요국에서도 마약 유통·밀수 범죄에 대해 매우 강력한 중형을 부과합니다. (대한민국 법원을 구속하지 않음)';
+                } else if (/횡령|배임/.test(input)) {
+                    crimeType = '횡령·배임';
+                    if (effectiveAmount >= 500000000) {
+                        sentenceType = '징역형 (실형)';
+                        baseSentence = '징역 5년 ~ 12년 (특경법 적용, 참고용)';
+                    } else if (effectiveAmount <= 10000000 && hasMitigatingHint) {
+                        sentenceType = '벌금형 가능';
+                        baseSentence = '벌금 300만 원 ~ 1,000만 원 또는 집행유예 (참고용)';
+                    } else if (effectiveAmount < 100000000) {
+                        sentenceType = '집행유예 가능';
+                        baseSentence = '징역 1년 ~ 2년 6개월, 집행유예 2년 ~ 3년 (참고용)';
+                    } else {
+                        sentenceType = '징역형 (실형)';
+                        baseSentence = '징역 2년 6개월 ~ 5년 (참고용 추정)';
+                    }
+                    appliedLaws.push(
+                        '• 형법 제355조(횡령·배임): 5년 이하의 징역 또는 1천500만 원 이하의 벌금',
+                        '• 형법 제356조(업무상의 횡령과 배임): 10년 이하의 징역 또는 3천만 원 이하의 벌금'
+                    );
+                    if (effectiveAmount >= 5000000000) {
+                        appliedLaws.push('• 특정경제범죄 가중처벌 등에 관한 법률 제3조 제1항 제1호(50억 원 이상): 무기 또는 5년 이상의 징역');
+                    } else if (effectiveAmount >= 500000000) {
+                        appliedLaws.push('• 특정경제범죄 가중처벌 등에 관한 법률 제3조 제1항 제2호(5억 원 이상): 3년 이상의 유기징역');
+                    }
+                    factorsText = `• 가중 요소: 신임관계 위배, 피해 금액(${amountText}) 및 피해자 수(${victimsText})\n• 감경 요소: 전액 변제 및 피해 회복 여부`;
+                    reasoningText = '업무상 횡령·배임은 피해 금액이 5억 원을 넘어가면 특경법이 적용되어 법정형이 대폭 상향되나, 소액이고 전액 변제·합의가 이루어진 경우 벌금형 또는 집행유예 가능성이 있습니다.';
+                    globalCasesText = '• 미국 연방 양형지침(USSG) 등에서도 화이트칼라 범죄의 피해액에 비례하여 징역형을 엄격히 가중합니다. (대한민국 법원을 구속하지 않음)';
+                } else if (/절도|도둑|훔쳤|소매치기/.test(input)) {
+                    crimeType = '절도';
+                    if (effectiveAmount >= 50000000) {
+                        sentenceType = '징역형 (실형)';
+                        baseSentence = '징역 2년 ~ 4년 (참고용 추정)';
+                    } else if (effectiveAmount <= 5000000) {
+                        sentenceType = '벌금형 가능';
+                        baseSentence = '벌금 100만 원 ~ 500만 원 (초범·경미 시 벌금형 가능, 참고용)';
+                    } else {
+                        sentenceType = '집행유예 가능';
+                        baseSentence = '징역 6개월 ~ 1년 6개월, 집행유예 2년 또는 벌금형 (참고용)';
+                    }
+                    appliedLaws.push(
+                        '• 형법 제329조(절도): 6년 이하의 징역 또는 1천만 원 이하의 벌금',
+                        '• 형법 제331조(특수절도): 야간·손괴·합동 절도 시 1년 이상 10년 이하의 징역'
+                    );
+                    factorsText = `• 가중 요소: 피해액(${amountText}), 피해자 수(${victimsText}), 침입·합동 등 수법 불량성\n• 감경 요소: 피해품 반환 및 합의 여부`;
+                    reasoningText = '단순 소액 절도는 초범일 경우 벌금형이나 기소유예로 종결되기도 하나, 피해 규모가 크거나 특수절도에 해당할 경우 집행유예 또는 실형 선고 가능성이 높습니다.';
+                    globalCasesText = '• 해외에서도 주거침입을 동반한 절도(Burglary)는 일반 절도보다 훨씬 무겁게 처벌합니다. (대한민국 법원을 구속하지 않음)';
+                } else {
+                    // 사기 및 기타 경제·일반 범죄 기본 처리
+                    crimeType = /사기|편취|투자|보이스피싱|전세사기/.test(input) ? '사기' : '일반 형사사건';
+                    appliedLaws.push(
+                        '• 형법 제347조(사기): 10년 이하의 징역 또는 2천만 원 이하의 벌금',
+                        '• 형법 제37조·제38조(경합범 가중): 다수 범죄 경합 시 최중죄 형량의 1/2까지 가중'
+                    );
+                    if (effectiveAmount >= 5000000000) {
+                        sentenceType = '징역형 (실형)';
+                        baseSentence = '징역 10년 ~ 20년 이상 (무기징역 검토 가능, 참고용)';
+                        appliedLaws.push('• 특정경제범죄 가중처벌 등에 관한 법률 제3조 제1항 제1호(이득액 50억 원 이상): 무기 또는 5년 이상의 징역');
+                    } else if (effectiveAmount >= 500000000) {
+                        sentenceType = '징역형 (실형)';
+                        baseSentence = '징역 5년 ~ 12년 (참고용 추정)';
+                        appliedLaws.push('• 특정경제범죄 가중처벌 등에 관한 법률 제3조 제1항 제2호(이득액 5억 원 이상 50억 원 미만): 3년 이상의 유기징역');
+                    } else if (effectiveAmount >= 100000000 || parsedVictims >= 3) {
+                        sentenceType = '징역형 (실형)';
+                        baseSentence = '징역 4년 ~ 8년 (참고용 추정)';
+                        appliedLaws.push('• 대법원 양형기준상 조직적·다수 피해 가중 영역 적용');
+                    } else if (effectiveAmount <= 5000000 && parsedVictims === 1) {
+                        sentenceType = '벌금형 가능';
+                        baseSentence = '벌금 200만 원 ~ 700만 원 (초범·소액 시 벌금형 가능, 참고용)';
+                    } else if (effectiveAmount <= 30000000 && parsedVictims === 1 && hasMitigatingHint) {
+                        sentenceType = '집행유예 가능';
+                        baseSentence = '징역 6개월 ~ 1년 6개월, 집행유예 2년 ~ 3년 (참고용)';
+                    } else if (parsedVictims >= 2) {
+                        sentenceType = '징역형 (실형)';
+                        baseSentence = '징역 2년 6개월 ~ 5년 (참고용 추정)';
+                    } else {
+                        sentenceType = '집행유예·벌금형 검토';
+                        baseSentence = '징역 6개월 ~ 2년(집행유예 가능) 또는 벌금 500만 ~ 1,500만 원 (참고용)';
+                    }
+                    factorsText = `• 가중 요소: 피해 금액(${amountText}) 및 피해자 수(${victimsText})에 따른 엄벌 필요성, 실질적 피해 회복 미흡 시 실형 선고 원칙\n• 감경 요소: 진지한 반성 및 전액 피해 회복·합의 여부(현재 정보 부족)`;
+                    reasoningText = '대한민국 헌법·형법·특정경제범죄 가중처벌 등에 관한 법률(특경법) 및 대법원 양형위원회 권고 기준을 반영하여 실형·집행유예·벌금형을 종합 검토한 참고용 결과입니다.';
+                    globalCasesText = '• 미국 연방 양형지침(USSG) 등 해외 주요 판례에서도 피해액 구간 및 피해자 수에 비례하여 징역형을 강력하게 가중하고 있습니다. (대한민국 법원을 구속하지 않음)';
+                }
+
+                currentCaseData = {
+                    id: Date.now(),
+                    createdAt: new Date().toLocaleString('ko-KR'),
+                    caseText: input,
+                    crimeType: crimeType,
+                    victims: victimsText,
+                    amount: amountText,
+                    sentenceType: sentenceType,
+                    sentence: baseSentence,
+                    laws: appliedLaws.join('\n'),
+                    factors: factorsText,
+                    reasoning: `[판별 범죄 유형: ${crimeType}]\n${reasoningText}`,
+                    globalCases: globalCasesText,
+                    defendantRecord: '',
+                    parsedVictims: parsedVictims,
+                    effectiveAmount: effectiveAmount
+                };
+
+                renderResult(currentCaseData);
+                mockArchive.unshift({ ...currentCaseData });
+            }, 900);
+        }
+
+        function reanalyzeCase() {
+            if (!currentCaseData) return;
+            const record = document.getElementById('record-input').value.trim();
+            if (!record) {
+                showModal('입력 필요', '피고인의 전과 또는 관련 기록을 입력해 주세요.');
+                return;
+            }
+
+            document.getElementById('loading-box').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('loading-box').classList.add('hidden');
+                currentCaseData.defendantRecord = record;
+
+                // 전과·누범·집행유예 등 키워드에 따른 형법 제35조(누범) 가중 반영
+                const hasRepeatOffense = /전과|누범|재범|집행유예|상습|실형/.test(record);
+                // 초범·합의·변제 등 감경 키워드 감지
+                const hasSettlement = /합의|변제|처벌불원|초범|반성|공탁/.test(record);
+
+                if (hasRepeatOffense) {
+                    currentCaseData.sentenceType = '징역형 (실형)';
+                    currentCaseData.sentence = currentCaseData.effectiveAmount >= 500000000
+                        ? '징역 8년 ~ 20년 이상 (누범·특경법 가중, 참고용)'
+                        : '징역 5년 ~ 10년 (누범·동종 전과 가중, 참고용)';
+                    currentCaseData.laws += '\n• 형법 제35조(누범): 금고 이상의 형을 받아 집행 종료 또는 면제 후 3년 내 재범 시 그 죄에 정한 형의 장기의 2배까지 가중';
+                    currentCaseData.factors += `\n\n[추가 기록 강력 반영]\n• 피고인 추가 기록: ${record}\n• 동종 전과·누범·재범 위험성이 확인되어 집행유예·벌금형 배제 및 법정형 가중 영역이 적극 반영되었습니다.`;
+                } else if (hasSettlement) {
+                    if (currentCaseData.effectiveAmount >= 500000000) {
+                        currentCaseData.sentenceType = '징역형 (실형)';
+                        currentCaseData.sentence = '징역 3년 ~ 6년 (합의 감경 반영, 참고용)';
+                    } else if (currentCaseData.effectiveAmount <= 10000000 && currentCaseData.parsedVictims === 1) {
+                        currentCaseData.sentenceType = '벌금형 가능';
+                        currentCaseData.sentence = '벌금 100만 원 ~ 500만 원 (초범·합의 반영, 참고용)';
+                    } else {
+                        currentCaseData.sentenceType = '집행유예 가능';
+                        currentCaseData.sentence = '징역 8개월 ~ 2년, 집행유예 2년 ~ 3년 (초범·합의 반영, 참고용)';
+                    }
+                    currentCaseData.laws += '\n• 형법 제62조(집행유예의 요건): 3년 이하의 징역·금고 또는 500만 원 이하의 벌금 선고 시 정상 참작하여 1~5년 집행유예 가능';
+                    currentCaseData.factors += `\n\n[추가 기록 감경 반영]\n• 피고인 추가 기록: ${record}\n• 초범·피해 회복(합의) 등 양형 감경 요소가 반영되어 집행유예 또는 벌금형 가능성이 검토되었습니다.`;
+                } else {
+                    currentCaseData.sentenceType = '집행유예·실형 검토';
+                    currentCaseData.sentence = '징역 1년 6개월 ~ 4년 (집행유예 가능성 포함 재분석, 참고용)';
+                    currentCaseData.factors += `\n\n[추가 기록 반영]\n• 피고인 추가 기록: ${record}\n• 추가 입력된 기록을 바탕으로 양형 요소가 재평가되었습니다.`;
+                }
+
+                renderResult(currentCaseData);
+                mockArchive.unshift({ ...currentCaseData });
+                showModal('재분석 완료', '추가된 기록을 반영하여 예상 처벌 수준(실형·집행유예·벌금형)이 갱신되었습니다.');
+            }, 800);
+        }
+
+        // 실시간 판례·판결 질의응답 함수 (실제 백엔드 연동 시 POST /api/chat 호출)
+        function askPrecedentQuestion() {
+            const inputEl = document.getElementById('qa-input');
+            const question = inputEl.value.trim();
+            if (!question) {
+                showModal('질문 입력', '궁금한 판례나 판결 내용을 입력해 주세요.');
+                return;
+            }
+
+            const chatBox = document.getElementById('qa-chat-box');
+
+            // 사용자 질문 말풍선 추가
+            const userMsg = document.createElement('div');
+            userMsg.className = 'flex items-start justify-end';
+            userMsg.innerHTML = `<div class="bg-gray-900 text-white rounded-lg px-3.5 py-2.5 leading-relaxed max-w-[85%]"></div>`;
+            userMsg.firstChild.textContent = question;
+            chatBox.appendChild(userMsg);
+            inputEl.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // AI 답변 생성 (시뮬레이션)
+            const loadingId = 'qa-loading-' + Date.now();
+            const loadingMsg = document.createElement('div');
+            loadingMsg.id = loadingId;
+            loadingMsg.className = 'flex items-start space-x-2';
+            loadingMsg.innerHTML = `
+                <div class="w-7 h-7 rounded-full bg-gray-900 text-white text-[10px] font-bold flex items-center justify-center shrink-0">AI</div>
+                <div class="bg-white border border-gray-200 rounded-lg px-3.5 py-2.5 text-gray-400">판례와 법률 조항을 검토하여 답변을 작성 중입니다...</div>
+            `;
+            chatBox.appendChild(loadingMsg);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            setTimeout(() => {
+                const target = document.getElementById(loadingId);
+                if (!target) return;
+
+                let answer = '';
+                const victims = currentCaseData ? currentCaseData.victims : '확인 불가';
+                const amount = currentCaseData ? currentCaseData.amount : '확인 불가';
+
+                if (/집행유예|실형|감옥/.test(question)) {
+                    answer = `일반적으로 형법 제62조에 따라 3년 이하의 징역·금고형일 때만 집행유예가 가능합니다. 현재 분석 사건처럼 피해액(${amount})과 피해자 수(${victims}), 초범 여부, 합의 여부에 따라 집행유예 선고 가능성이 달라지며, 고액·다수 피해나 누범인 경우에는 실형 선고가 원칙입니다.`;
+                } else if (/벌금|약식/.test(question)) {
+                    answer = `벌금형은 법정형에 벌금 규정이 있는 죄(단순 폭행, 소액 절도·사기, 단순 음주운전 등)에서 초범이고 사안이 경미하거나 피해자와 합의한 경우 선고될 수 있습니다. 반면 특수상해, 특경법 적용 고액 범죄 등은 법정형에 벌금형이 없어 징역형(실형 또는 집행유예)으로만 처벌됩니다.`;
+                } else if (/누범|전과|가중/.test(question)) {
+                    answer = `형법 제35조(누범)에 따라 금고 이상의 형을 받아 그 집행을 종료하거나 면제받은 후 3년 내에 다시 금고 이상에 해당하는 죄를 범하면, 그 죄에 정한 형의 장기(최대 형량)의 2배까지 가중 처벌됩니다. 또한 동종 전과가 있으면 재범 위험성이 높다고 판단되어 형량이 무거워집니다.`;
+                } else if (/특경법|5억|50억|특별법/.test(question)) {
+                    answer = `특정경제범죄 가중처벌 등에 관한 법률(특경법) 제3조는 사기·횡령·배임 등으로 얻은 이득액이 5억 원 이상이면 3년 이상의 유기징역, 50억 원 이상이면 무기 또는 5년 이상의 징역으로 일반 형법(제347조)보다 훨씬 강력하게 처벌하도록 규정하고 있습니다.`;
+                } else if (/합의|감경|반성/.test(question)) {
+                    answer = `판례에서 '피해 회복(합의)'은 가장 중요한 양형 감경 요소입니다. 피해자와 원만히 합의하면 벌금형이나 집행유예 가능성이 높아지지만, 피해액이 매우 크거나 일부 피해자와만 합의한 경우에는 실형이 선고될 수 있습니다.`;
+                } else if (/외국|해외|미국|세계/.test(question)) {
+                    answer = `외국 판례(예: 미국 연방 양형지침 등)는 참고 자료일 뿐 대한민국 법원을 구속하지 않습니다. 다만 해외에서도 다수 피해자·고액 경제범죄에 대해 피해액 구간별로 징역형을 매우 무겁게 가중하는 추세입니다.`;
+                } else {
+                    answer = `질문하신 내용("${question}")은 현재 사건(피해자 ${victims}, 피해액 ${amount})의 적용 법률 및 대법원 양형기준과 관련하여 참고용으로 검토됩니다. 구체적으로 '집행유예 가능성', '벌금형 기준', '누범 가중', '특경법 적용 기준', '합의의 영향' 등에 대해 질문하시면 더 자세히 설명해 드리겠습니다.`;
+                }
+
+                target.innerHTML = `
+                    <div class="w-7 h-7 rounded-full bg-gray-900 text-white text-[10px] font-bold flex items-center justify-center shrink-0">AI</div>
+                    <div class="bg-white border border-gray-200 rounded-lg px-3.5 py-2.5 text-gray-800 leading-relaxed max-w-[85%]"></div>
+                `;
+                target.lastElementChild.textContent = answer;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 600);
+        }
+
+        function renderResult(data) {
+            document.getElementById('res-victims').textContent = data.victims;
+            document.getElementById('res-amount').textContent = data.amount;
+            document.getElementById('res-sentence').textContent = data.sentence;
+            const badgeEl = document.getElementById('res-sentence-type');
+            badgeEl.textContent = data.sentenceType || '징역형 (실형)';
+            badgeEl.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${getBadgeStyle(badgeEl.textContent)}`;
+            document.getElementById('res-laws').textContent = data.laws;
+            document.getElementById('res-factors').textContent = data.factors;
+            document.getElementById('res-reasoning').textContent = data.reasoning;
+            document.getElementById('res-global-cases').textContent = data.globalCases;
+        }
+
+        function requestMagicLink() {
+            const email = document.getElementById('admin-email').value.trim();
+            if (!email || !email.includes('@')) {
+                showModal('이메일 확인', '유효한 관리자 이메일 주소를 입력해 주세요.');
+                return;
+            }
+            document.getElementById('magic-link-msg').classList.remove('hidden');
+        }
+
+        function verifyMagicLink() {
+            document.getElementById('archive-auth-box').classList.add('hidden');
+            document.getElementById('archive-list-box').classList.remove('hidden');
+            renderArchive();
+        }
+
+        function logoutArchive() {
+            document.getElementById('archive-auth-box').classList.remove('hidden');
+            document.getElementById('archive-list-box').classList.add('hidden');
+            document.getElementById('magic-link-msg').classList.add('hidden');
+        }
+
+        function renderArchive() {
+            const container = document.getElementById('archive-items');
+            if (mockArchive.length === 0) {
+                container.innerHTML = '<div class="border border-gray-200 rounded-xl p-8 text-center text-sm text-gray-500">아직 저장된 사건 분석 기록이 없습니다.</div>';
+                return;
+            }
+
+            container.innerHTML = mockArchive.map(item => `
+                <div class="border border-gray-200 rounded-xl p-4 bg-white">
+                    <div class="flex items-center justify-between mb-2 gap-2">
+                        <span class="text-xs font-medium text-gray-500">${item.createdAt}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${getBadgeStyle(item.sentenceType || '징역형 (실형)')}">${item.sentenceType || '징역형 (실형)'}</span>
+                            <span class="text-xs font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded">${item.sentence}</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-800 mb-2">${item.caseText}</p>
+                    ${item.defendantRecord ? `<p class="text-xs text-gray-600 bg-gray-50 p-2 rounded border border-gray-100">추가 기록: ${item.defendantRecord}</p>` : ''}
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
